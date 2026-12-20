@@ -21,21 +21,15 @@ list(GET _Versions 2 SF_GIT_TAG_COMMITS)
 # Convert the versions list to a string.
 Sf_VersionToString(SF_VERSION "${_Versions}")
 
-
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 
 # Set the global project name.
 project("qt-tts-piper"
 	VERSION "${SF_GIT_TAG_VERSION}"
 	DESCRIPTION "Piper1GPL Text to Speech Qt6 Plugin"
-	HOMEPAGE_URL "https://git.scanframe.com/shared/qt-tts-piper"
+	HOMEPAGE_URL "https://github.com/scanframe-org/qt-tts-piper"
 	LANGUAGES C CXX
 )
-
-# Check if the cmake is available and include it to maybe overrule CMakePresets.json cache variables.
-if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/user.cmake")
-	include("${CMAKE_CURRENT_LIST_DIR}/user.cmake")
-endif ()
 
 # Add top target for displaying info on the compiled target where Sf_AddExifTarget() is called on.
 add_custom_target("exif" ALL)
@@ -67,8 +61,6 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 	add_compile_definitions(QT_MESSAGELOGCONTEXT)
 endif()
 
-# Make sure builds do not wind up in the source directory.
-find_package(SfBuildCheck CONFIG REQUIRED)
 # When QT is required for building.
 if (SF_BUILD_QT)
 	# Get the Qt version from the 'SF_QT_VERSION' environment variable if possible.
@@ -153,7 +145,7 @@ if (PROJECT_IS_TOP_LEVEL)
 endif ()
 
 # Set the 'RUNPATH' for all targets and report each target's values.
-sf_SetRunPath(REPORT)
+Sf_SetRunPath(REPORT)
 
 # Add package build config when not building coverage.
 if (CMAKE_BUILD_TYPE STREQUAL "Coverage")
