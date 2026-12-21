@@ -9,41 +9,38 @@
 # Python virtual environment.
 /venv
 /.venv
-# Optional user CMake include file which is included when it exists.
-/user.cmake
-# Optional user INI include file which is included when it exists.
-/user.ini
 # Any cmake-build directory in the project tree.
 **/cmake-build*/*
 # Developers addition on the 'CMakePresets.json' file.
 /CMakeUserPresets.json
-# Binary directories containg build/packaged results.
+# Binary directories containing build/packaged results.
 /bin/gcov/*
 /bin/pkg/*
 # Ignore all binary directories.
 /bin/lnx64*
 /bin/win64*
 /bin/man
+/bin/local
+# Files downloaded.
+/bin/models*
+/download
 # Location of downloaded and uncompressed libraries in the project root.
 /lib
 # Credential files for testing CI-pipeline called scripts.
 /.*credentials*
 # Docker .ssh/environment additions.
 /.ssh-environment
-# Debug messages for testing conventinal commit.
-/.version-bump*
+# Optional user CMake or ini file.
+/user.*
 # Test bash scripts.
 /test-*.*
-# Toochain environment files.
+# Toolchain environment files.
 /.tc-*
-# Temporary markdowns.
+# Temporary markdowns made by AI.
 **/COMMITMSG.md
 **/COMMITLST.md
 **/REVIEW.md
-# Files downloaded.
-/bin/models*
-/download
 # Linked
 external
 build-test.log
-src/models
+build*.*

@@ -121,13 +121,22 @@ function(Sf_PiperInstallOnnxRuntime)
 		cmake_path(REPLACE_EXTENSION ONNXRUNTIME_LIB "")
 		file(GLOB _files RELATIVE "${CMAKE_BINARY_DIR}" "${ONNXRUNTIME_LIB}.*")
 	endif ()
-	# On Linux it is a file accompanied by symbolic links and a wildcard is used.
-	set(_trg_dir "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/texttospeech")
-	set(_install_dir "lib/texttospeech/")
-	# Windows 11 need onnxruntime library next to the runtime-directory since it has an older version present.
 	if (WIN32)
+		# The required directory needs to be set.
+		if ("${CMAKE_RUNTIME_OUTPUT_DIRECTORY}" STREQUAL "")
+			return()
+		endif ()
+		# Windows 11 need onnxruntime library next to the runtime-directory since it has an older version present.
 		set(_trg_dir "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 		set(_install_dir ".")
+	else ()
+		# The required directory needs to be set.
+		if ("${CMAKE_LIBRARY_OUTPUT_DIRECTORY}" STREQUAL "")
+			return()
+		endif ()
+		# On Linux it is a file accompanied by symbolic links and a wildcard is used.
+		set(_trg_dir "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/texttospeech")
+		set(_install_dir "lib/texttospeech/")
 	endif ()
 	# Prevent copying.
 	foreach (_file IN LISTS _files)

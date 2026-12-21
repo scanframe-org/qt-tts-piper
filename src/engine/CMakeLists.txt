@@ -2,22 +2,24 @@ set(_TargetName "sf-tts-piper")
 # Set the project name.
 project("${_TargetName}" LANGUAGES CXX)
 
-# Add the directory to find this source packages.
-Sf_AppendPath("../../cmake" PREFIX)
-
-# Project for creating the piper library from source.
-find_package(SfPiperLib REQUIRED)
-
 # Find the needed packages and set cache variable 'QT_DIR'.
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets Multimedia TextToSpeech REQUIRED)
+
+# Project for creating the piper library from source.
+find_package(SfPiperLib REQUIRED)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
+
 # Add shared library and also sets the dynamic library version.
-Sf_AddTarget("${_TargetName}" SHARED FLAGS doc qt VERSION EXIF SUFFIX COVERAGE)
+if (NOT COMMAND Sf_AddTarget)
+	add_library("${_TargetName}" SHARED)
+else ()
+	Sf_AddTarget("${_TargetName}" SHARED FLAGS doc qt VERSION EXIF SUFFIX COVERAGE)
+endif ()
 
 # Set the correct plugin directory.
 get_target_property(_LibOutDir "${_TargetName}" LIBRARY_OUTPUT_DIRECTORY)
@@ -39,9 +41,9 @@ target_sources(${_TargetName} PRIVATE
 
 # Link the needed interface libraries.
 target_link_libraries(${_TargetName} PRIVATE
-	Qt6::Core
+	Qt::Core
+	Qt::TextToSpeech
 	Qt::Multimedia
-	Qt6::TextToSpeech
 	piper::static
 )
 

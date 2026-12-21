@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <QString>
 #include <QStringList>
+#include <QJsonDocument>
 #include <iostream>
 
 namespace sf
@@ -138,6 +139,7 @@ void TextToSpeechEngine::say(const QString& text)
 	_worker.add(TextToSpeechSynthesizer::QueueFlag::qfPlay, text);
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
 void TextToSpeechEngine::synthesize(const QString& text)
 {
 	qCDebug(logCategoryEngine) << "Synthesize:" << text;
@@ -148,6 +150,7 @@ void TextToSpeechEngine::synthesize(const QString& text)
 	// Split the to be synthesized text into sentences.
 	_worker.add(TextToSpeechSynthesizer::QueueFlag::qfSend, text);
 }
+#endif
 
 void TextToSpeechEngine::stop(QTextToSpeech::BoundaryHint boundaryHint)
 {
@@ -317,10 +320,12 @@ QString TextToSpeechEngine::errorString() const
 	return _errorString;
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
 QTextToSpeech::Capabilities TextToSpeechEngine::capabilities() const
 {
 	return QTextToSpeech::Capability::PauseResume | QTextToSpeech::Capability::Speak | QTextToSpeech::Capability::Synthesize;
 }
+#endif
 
 void TextToSpeechEngine::handleQueued()
 {
@@ -379,7 +384,9 @@ QAudioSink* TextToSpeechEngine::getAudioSink()
 
 void TextToSpeechEngine::sendBuffer(const QByteArray& audio_data)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
 	emit synthesized(_selected.audioFormat, audio_data);
+#endif
 }
 
 void TextToSpeechEngine::playBuffer(const QByteArray& audio_data)

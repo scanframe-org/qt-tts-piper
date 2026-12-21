@@ -1,8 +1,8 @@
 #pragma once
 
-#include <QAudioSink>
+#include <QtMultimedia/QAudioSink>
+#include <QtMultimedia/QAudioFormat>
 #include <QBuffer>
-#include <QAudioFormat>
 
 /**
  * @brief A class to handle text-to-speech audio playback.

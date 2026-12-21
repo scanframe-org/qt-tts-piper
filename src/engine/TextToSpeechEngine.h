@@ -32,8 +32,10 @@ class TextToSpeechEngine : public QTextToSpeechEngine
 		/// @brief Overridden from base class.
 		void say(const QString& text) override;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
 		/// @brief Overridden from base class.
 		void synthesize(const QString& text) override;
+#endif
 
 		/// @brief Overridden from base class.
 		void stop(QTextToSpeech::BoundaryHint boundaryHint) override;
@@ -83,8 +85,10 @@ class TextToSpeechEngine : public QTextToSpeechEngine
 		/// @brief Overridden from base class.
 		QString errorString() const override;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
 		/// @brief Overridden from base class.
 		QTextToSpeech::Capabilities capabilities() const override;
+#endif
 
 	private:
 		/// @brief Handle synthesized buffers.

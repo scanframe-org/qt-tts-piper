@@ -8,7 +8,35 @@ rank: 1000
 # Piper1GPL Text-to-Speech Qt6 Plugin
 
 This project provides a [Qt6 Text-to-Speech (TTS)](https://doc.qt.io/qt-6/qttexttospeech-index.html) engine plugin that
-uses the [Piper](https://github.com/scanframe-org/piper1-gpl) TTS library for high-quality, local neural speech synthesis.
+uses the [Piper](https://github.com/scanframe-org/piper1-gpl) TTS library for high-quality, local neural speech
+synthesis.
+
+## Build Native
+
+When compiling native on Linux (Ubuntu 24.04) this is the list pf required packages:
+
+- `qt6-base-dev`: Qt Core, Gui, and Widgets
+- `qt6-multimedia-dev`: Qt Multimedia
+- `qt6-speech-dev`: Qt TextToSpeech
+- `qt6-declarative-dev`: Qt QmlIntegration, a dependency of TextToSpeech
+
+Install them using:
+
+```shell
+apt install qt6-base-dev qt6-multimedia-dev qt6-speech-dev qt6-declarative-dev
+```
+
+Build using (first):
+
+```shell
+cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=ninja -G Ninja -S . -B cmake-build-debug
+```
+
+Build using (successive):
+
+```shell
+cmake -B cmake-build-debug
+
 
 ## Overview
 
@@ -47,6 +75,7 @@ First, initialize the repository by downloading the submodules and converting sy
 ```shell
 ./init-repo.py
 ```
+
 #### Commands
 
 When using plain CMake to configure and build the project with a certain toolchain:
@@ -114,7 +143,8 @@ QTextToSpeech *tts = new QTextToSpeech("piper");
 ### Enabling Logging
 
 Qt provides a powerful logging framework that can help diagnose issues with the plugin. To enable logging, set the
-`SF_QT_LOGGING_RULES` environment variable before running your application. This variable is used instead of the standard
+`SF_QT_LOGGING_RULES` environment variable before running your application. This variable is used instead of the
+standard
 `QT_LOGGING_RULES` to ensure compatibility when running under Wine, where `QT_` prefixed environment variables are not
 properly propagated.
 
@@ -137,7 +167,8 @@ export SF_QT_LOGGING_RULES="qt.core.plugin.factoryloader.debug=true;qt.tts.*=tru
 ```
 
 Multiple rules can be combined using semicolons as separators. The rules follow Qt's logging category format where
-`<category>[.<type>] = true|false`. Common categories include `qt.tts.engine`, `qt.tts.synthesizer`, and `qt.tts.plugin`.
+`<category>[.<type>] = true|false`. Common categories include `qt.tts.engine`, `qt.tts.synthesizer`, and
+`qt.tts.plugin`.
 
 ### Custom Log Message Format
 
@@ -149,8 +180,10 @@ export SF_QT_MESSAGE_PATTERN="%%{if-category}%%{category}: %%{endif}%%{function}
 
 ### Running Under Wine
 
-When running the application under Wine, note that environment variables with the `QT_` prefix (such as `QT_LOGGING_RULES`)
-are not propagated to the Windows environment. Therefore, always use the `SF_QT_LOGGING_RULES` and `SF_QT_MESSAGE_PATTERN`
+When running the application under Wine, note that environment variables with the `QT_` prefix (such as
+`QT_LOGGING_RULES`)
+are not propagated to the Windows environment. Therefore, always use the `SF_QT_LOGGING_RULES` and
+`SF_QT_MESSAGE_PATTERN`
 variables instead, which are explicitly supported by the test applications in this project.
 
 ## License

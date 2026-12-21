@@ -1,5 +1,5 @@
 #pragma once
-#include <QAudioDevice>
+#include <QtMultimedia/QAudioDevice>
 #include <QSettings>
 #include <QTextToSpeech>
 #include <QMainWindow>

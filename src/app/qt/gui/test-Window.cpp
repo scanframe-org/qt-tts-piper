@@ -2,8 +2,8 @@
 #include "ui_test-Window.h"
 #include <QDir>
 #include <QLoggingCategory>
-#include <QMediaDevices>
-#include <QAudioDevice>
+#include <QtMultimedia/QMediaDevices>
+#include <QtMultimedia/QAudioDevice>
 #include <algorithm>
 
 Q_DECLARE_LOGGING_CATEGORY(logCategoryApp)
@@ -32,6 +32,7 @@ MainWindow::MainWindow(QWidget* parent)
 	, ui(new Ui::MainWindow)
 	, _tts(nullptr)
 	, _audioDeviceId("")
+	, _settings(nullptr)
 {
 	// QLoggingCategory::setFilterRules(u"qt.speech.tts=true \n qt.speech.tts.*=true"_s);
 	ui->setupUi(this);
@@ -217,8 +218,12 @@ void MainWindow::onEngineReady()
 		stateChanged(_tts->state());
 		return;
 	}
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
 	// Get the capabilities from the engine.
 	const bool hasPauseResume = _tts->engineCapabilities() & QTextToSpeech::Capability::PauseResume;
+#else
+	const bool hasPauseResume = true;
+#endif
 	// Make the button visible when it is possible to pause and resume.
 	ui->pbPause->setVisible(hasPauseResume);
 	ui->pbResume->setVisible(hasPauseResume);

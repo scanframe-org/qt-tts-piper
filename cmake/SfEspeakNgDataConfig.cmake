@@ -54,11 +54,13 @@ ExternalProject_Add(
 	# Override build to only run the 'data' target.
 	# This will automatically build the necessary internal dependency targets as `espeak-ng-bin` to compile the data.
 	BUILD_COMMAND "${CMAKE_COMMAND}" --build . --target data
+
 	# Disable default installation to prevent building everything else.
 	INSTALL_COMMAND "${CMAKE_COMMAND}" -E copy_directory "<BINARY_DIR>/espeak-ng-data" "${SF_ESPEAK_NG_DATA_BASE_DIR}/espeak-ng-data"
 	CMAKE_ARGS
 	# Unset/Clear the toolchain file to force a native build.
-	"-DCMAKE_TOOLCHAIN_FILE="
+	-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+	-DCMAKE_TOOLCHAIN_FILE=
 	# Recommended flags for a data-only build.
 	-DBUILD_SHARED_LIBS=OFF
 	-DUSE_ASYNC:BOOL=OFF
@@ -68,5 +70,3 @@ ExternalProject_Add(
 	-DUSE_KLATT:BOOL=OFF
 	-DUSE_SPEECHPLAYER:BOOL=OFF
 )
-
-
