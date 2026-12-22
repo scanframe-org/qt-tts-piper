@@ -52,34 +52,6 @@ elseif (NOT "${PACKAGE_FIND_VERSION}" STREQUAL "")
 	message(STATUS "Project '${PACKAGE_FIND_NAME}' packages using earlier set version ${SF_ESPEAK_NG_VERSION}")
 endif ()
 
-
-#[[
-# Check if a certain version is requested.
-if (NOT "${PACKAGE_FIND_VERSION}" STREQUAL "")
-	# Check if a version has been requested.
-	if ("${SF_ESPEAK_NG_VERSION}" STREQUAL "")
-		# Get versions from GitHub through its API.
-		Sf_GetGitHubVersions(_Versions "espeak-ng" "espeak-ng")
-		# Check a version list was retrieved.
-		if (NOT "${_Versions}" STREQUAL "")
-			# Try finding the requested version in the list of versions.
-			list(FIND _Versions "${PACKAGE_FIND_VERSION}" _Result)
-			# Check if the version was found.
-			if (NOT _Result EQUAL -1)
-				# Update the current package version.
-				set(PACKAGE_VERSION "${PACKAGE_FIND_VERSION}")
-				message(STATUS "Project '${PACKAGE_FIND_NAME}' packages set to version ${PACKAGE_FIND_VERSION}")
-			else ()
-				message(WARNING "Project '${PACKAGE_FIND_NAME}' failed on version '${PACKAGE_FIND_VERSION}' using now default '${PACKAGE_VERSION}'.")
-			endif ()
-			# Write the EspeakNg cached version.
-			set(SF_ESPEAK_NG_VERSION "${PACKAGE_VERSION}" CACHE INTERNAL "Version of the framework from GitHub.")
-		endif ()
-	else ()
-	endif ()
-endif ()
-]]
-
 # When a version is cached use it to set the package version from there.
 if (NOT "${SF_ESPEAK_NG_VERSION}" STREQUAL "")
 	set(PACKAGE_VERSION "${SF_ESPEAK_NG_VERSION}")
