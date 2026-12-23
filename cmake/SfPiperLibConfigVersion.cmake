@@ -28,7 +28,7 @@ if ("${SF_LIB_PIPER_VERSION}" STREQUAL "")
 			list(APPEND _available_tags "${_tag}")
 		endif ()
 	endforeach ()
-	list(SORT _available_tags)
+	list(SORT _available_tags COMPARE NATURAL ORDER ASCENDING)
 	message(STATUS "GitHub versions (scanframe-org/piper1-gpl): ${_available_tags}")
 	# When an unversioned call is made get the latest.
 	if ("${PACKAGE_FIND_VERSION}" STREQUAL "")

@@ -30,7 +30,7 @@ if ("${SF_ESPEAK_NG_VERSION}" STREQUAL "")
 			list(APPEND _available_tags "${_tag}")
 		endif ()
 	endforeach ()
-	list(SORT _available_tags)
+	list(SORT _available_tags COMPARE NATURAL ORDER ASCENDING)
 	message(STATUS "GitHub versions (espeak-ng/espeak-ng): ${_available_tags}")
 	# When an unversioned call is made get the latest.
 	if ("${PACKAGE_FIND_VERSION}" STREQUAL "")
