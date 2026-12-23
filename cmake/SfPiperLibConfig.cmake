@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.29...4.4)
 
+# Bailout early when already found.
 if (SfPiperLib_FOUND)
 	return()
 endif ()
@@ -40,8 +41,6 @@ FetchContent_Declare(
 
 _piper_fetch_amd_make_available_("piper-${SfPiperLib_VERSION}")
 
-#===========================================================================
-
 # Location of the piper models.
 set(SF_PIPER_MODELS_DIR "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/texttospeech/models" CACHE STRING INTERNAL)
 
@@ -71,7 +70,6 @@ function(Sf_PiperDownloadModels)
 		set(_arg_MODELS_DIR "${SF_PIPER_MODELS_DIR}")
 	endif ()
 	set(_cmd "${Python3_EXECUTABLE}" "${_script}" --models-directory "${_arg_MODELS_DIR}")
-
 	if (_arg_DEFAULT)
 		list(APPEND _cmd --default)
 	else ()
@@ -84,23 +82,18 @@ function(Sf_PiperDownloadModels)
 		endforeach ()
 		list(APPEND _cmd
 			--language "${_arg_LANGUAGE}"
-			--region   "${_arg_REGION}"
-			--dataset  "${_arg_DATASET}"
-			--quality  "${_arg_QUALITY}")
+			--region "${_arg_REGION}"
+			--dataset "${_arg_DATASET}"
+			--quality "${_arg_QUALITY}")
 	endif ()
-
-	message(STATUS "${CMAKE_CURRENT_FUNCTION}: running models.py ...")
+	message(STATUS "${CMAKE_CURRENT_FUNCTION}: Executing models.py ...")
 	execute_process(
-		COMMAND         ${_cmd}
+		COMMAND ${_cmd}
 		RESULT_VARIABLE _result
-		OUTPUT_VARIABLE _output
-		ERROR_VARIABLE  _error
+		ERROR_VARIABLE _error
 		OUTPUT_STRIP_TRAILING_WHITESPACE
 		ERROR_STRIP_TRAILING_WHITESPACE
 	)
-	if (_output)
-		message(STATUS "${_output}")
-	endif ()
 	if (_result)
 		message(WARNING "${CMAKE_CURRENT_FUNCTION}: models.py exited with code ${_result}.\n${_error}")
 	endif ()

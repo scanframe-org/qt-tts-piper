@@ -26,6 +26,14 @@
 /download
 # Location of downloaded and uncompressed libraries in the project root.
 /lib
+/cmake/lib
+/cmake/base-config-presets.json
+/.clang-format
+/.cmake-format.yaml
+/check-format.sh
+/cmake-format.sh
+/CMakePresets.json
+
 # Credential files for testing CI-pipeline called scripts.
 /.*credentials*
 # Docker .ssh/environment additions.

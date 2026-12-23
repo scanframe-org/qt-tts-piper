@@ -11,15 +11,20 @@ endif ()
 # Make it so our own packages are found and also the ones in the sub-module library.
 list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
 
+# Set the default runtime library to MultiThreadedDLL release version as it is the default for the Qt6 framework.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 
-# Set the global project name.
+# Set the global project name where the version is set by latest Git version tag
 project("qt-tts-piper"
 	VERSION "0.2.1"
 	DESCRIPTION "Piper1GPL Text to Speech Qt6 Plugin"
 	HOMEPAGE_URL "https://github.com/scanframe-org/qt-tts-piper"
 	LANGUAGES C CXX
 )
+
+# Set the C++ standard, the Qt6 framework is build using C++17.
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_C_STANDARD 17)
 
 # Use faster linker for Windows maybe?
 if (WIN32)
@@ -48,30 +53,10 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 	add_compile_definitions(QT_MESSAGELOGCONTEXT)
 endif ()
 
-# When QT is required for building.
-if (SF_BUILD_QT)
-	# Get the Qt version from the 'SF_QT_VERSION' environment variable if possible.
-	Sf_ReadEnvironmentValue(_Version "SF_QT_VERSION")
-	# When not use the ini-file.
-	if (NOT _Version)
-		# Get the Qt version from the 'build.ini' file or the ENVVAR 'SF_QT_VERSION' or finally the passed default.
-		Sf_ReadIniValue(_Version "${CMAKE_CURRENT_LIST_DIR}/build.ini" "config" "qt-ver")
-	endif ()
-	# Install/fetch the Qt Libraries.
-	find_package(SfQtLibrary "${_Version}" CONFIG REQUIRED)
-endif ()
-
-# Set the C++ standard to 20 even when Qt6 framework is build using C++17.
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_C_STANDARD 17)
-
 # Pin the version for the package other then the default.
 find_package(SfPiperLib "1.9.2" CONFIG)
 
 if (SF_BUILD_TESTING)
-	# Pin the version for the package other then the default.
-	Sf_ReadIniValue(_Version "${CMAKE_CURRENT_LIST_DIR}/build.ini" "config" "catch2-ver" DEFAULT "3.12.0")
-	find_package(SfCatch2 "${_Version}" CONFIG)
 	# Prevents Catch2 from adding targets.
 	set_property(GLOBAL PROPERTY CTEST_TARGETS_ADDED 1)
 	# Enable the tests added with add_test.
@@ -85,54 +70,23 @@ add_subdirectory(src)
 
 # When this is the top level project.
 if (PROJECT_IS_TOP_LEVEL)
-	if (SF_BUILD_TESTING)
-		Sf_PiperDownloadModels(DEFAULT)
-	endif ()
-	Sf_PiperInstallOnnxRuntime()
 	# Common models directory for any build too reduce space.
 	set(_models_dir "${CMAKE_CURRENT_LIST_DIR}/bin/models")
-	set(_models_symlink "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/texttospeech/models")
 	# Get the real path of the models directory since it is a symlink (development only to save space).
 	if (NOT EXISTS "${_models_dir}")
-		get_filename_component(_models_dir "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/texttospeech/models" REALPATH)
-	elseif (NOT EXISTS "${_models_symlink}")
+		message(STATUS "Common models directory does not exist: ${_models_dir}")
+		# Reassign the models directory to the actual path.
+		get_filename_component(_models_dir "${SF_PIPER_MODELS_DIR}" REALPATH)
+	# Create the symlink when it does not exist and the common directory does exist.
+	elseif (NOT EXISTS "${SF_PIPER_MODELS_DIR}")
+		message(STATUS "Creating symlink to common models: ${SF_PIPER_MODELS_DIR}")
 		# Create a symlink when developing.
-		file(CREATE_LINK "${_models_dir}" "${_models_symlink}" SYMBOLIC)
+		file(CREATE_LINK "${_models_dir}" "${SF_PIPER_MODELS_DIR}" SYMBOLIC)
 	endif ()
+	Sf_PiperDownloadModels(DEFAULT)
+	Sf_PiperInstallOnnxRuntime()
 	# Install the models files.
 	install(DIRECTORY "${_models_dir}" DESTINATION "lib/texttospeech" COMPONENT "${SF_DEFAULT_COMPONENT_NAME}")
-	if (NOT EXISTS "${_models_dir}/models.ini}")
-		file(WRITE "${_models_dir}/models.ini}" [[
-[en_US-ryan-medium.onnx]
-gender_0=Male
-
-[en_US-hfc_female-medium.onnx]
-gender_0=Female
-
-[en_US-hfc_male-medium.onnx]
-gender_0=Male
-
-[en_US-lessac-medium.onnx]
-gender_0=Female
-
-[en_US-ljspeech-medium.onnx]
-gender_0=Female
-
-[nl_NL-pim-medium.onnx]
-gender_0=Male
-
-[nl_NL-mls_5809-low.onnx]
-gender_0=Female
-
-[en_GB-cori-high.onnx]
-gender_0=Female
-
-[en_GB-cori-medium.onnx]
-gender_0=Female
-	]])
-	endif ()
-	unset(_models_dir)
-	unset(_models_symlink)
 	# Install the espeak-ng data files.
 	install(DIRECTORY "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/texttospeech/espeak-ng-data"
 		DESTINATION "lib/texttospeech" COMPONENT "${SF_DEFAULT_COMPONENT_NAME}")
@@ -147,17 +101,12 @@ gender_0=Female
 	# Install the documentation.
 	install(DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/doc" DESTINATION "." COMPONENT "${SF_DEFAULT_COMPONENT_NAME}")
 	# Add doxygen project when SfBase was found.
-	find_package(SfBase 1.16.1 CONFIG QUIET)
+	find_package(SfBase CONFIG QUIET)
 	if (SfBase_FOUND)
 		# Add doxygen project when SfDoxygen was found.
 		find_package(SfDoxygen 1.16.1 CONFIG QUIET)
 		if (SfDoxygen_FOUND)
-			Sf_AddDoxygenDocument("document"
-				THEME
-				INCLUDE "*.md" "doc/*.md"
-				LOGO "doc/logo.png"
-				MAIN "doc/mainpage.md"
-			)
+			Sf_AddDoxygenDocument("document" THEME INCLUDE "*.md" "doc/*.md" LOGO "doc/logo.png" MAIN "doc/mainpage.md")
 		endif ()
 		# Add package build config when not building coverage.
 		if (CMAKE_BUILD_TYPE STREQUAL "Coverage")

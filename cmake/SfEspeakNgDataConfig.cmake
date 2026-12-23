@@ -1,19 +1,14 @@
 cmake_minimum_required(VERSION 3.29...4.4)
+
+# Bailout early when already found.
+if (SfEspeakNg_FOUND)
+	return()
+endif ()
+
 ###
 ### This libray compiles content of the required `espeak-ng-data` directory.
-### It uses the native compiler to build the actual compiler.
+### It uses the native compiler to build the actual espeak-ng compiler.
 ###
-
-### Lines to add to a project using this library.
-#[[
-
-# Make the library available using the initial set version.
-find_package(EspeakNg CONFIG REQUIRED)
-
-# Make a specific version of the library available.
-find_package(EspeakNg 1.52.0 CONFIG REQUIRED)
-
-]]
 
 # Bailout when the target is already defined.
 if (TARGET "espeak-ng-data")

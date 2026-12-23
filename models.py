@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 
+import sys
+
+sys.dont_write_bytecode = True
+import os
 import argparse
 import json
-import sys
 import urllib.request
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
@@ -11,6 +14,8 @@ from typing import List, Dict, Any, Optional, Tuple
 BASE_DOWNLOAD_URL: str = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
 VOICES_JSON_URL: str = f"{BASE_DOWNLOAD_URL}/voices.json"
 MODELS_DIR: Path = Path(__file__).parent / "bin" / "models"
+SCRIPT_NAME: str = os.path.basename(__file__)
+
 # List of default voices to download.
 # noinspection SpellCheckingInspection
 DEFAULT_VOICES: List[List[str]] = [
@@ -24,15 +29,16 @@ DEFAULT_VOICES: List[List[str]] = [
 	# ["en", "US", "ljspeech", "medium"],
 ]
 
+
 def download_file(url: str, destination: Path) -> None:
 	"""Downloads a file from url to destination."""
-	print(f"Downloading {url} to {destination}")
+	print(f"{SCRIPT_NAME}: Downloading {url} to {destination}")
 	try:
 		urllib.request.urlretrieve(url, str(destination))
 	except KeyboardInterrupt:
 		raise
 	except Exception as e:
-		raise RuntimeError(f"Failed to download {url}") from e
+		raise RuntimeError(f"{SCRIPT_NAME}: Failed to download {url}") from e
 
 
 def get_voices_json() -> Dict[str, Any]:
@@ -42,6 +48,41 @@ def get_voices_json() -> Dict[str, Any]:
 			return json.loads(response.read().decode())
 	except Exception as e:
 		raise RuntimeError(f"Failed to fetch {VOICES_JSON_URL}") from e
+
+
+def create_models_ini_file(filepath: Path) -> None:
+	"""Creates models.ini file with default voices."""
+	if not filepath.exists():
+		with open(filepath, 'w') as file:
+			file.write("""
+
+			[en_US-ryan-medium.onnx]
+			gender_0=Male
+
+		[en_US-hfc_female-medium.onnx]
+		gender_0=Female
+
+		[en_US-hfc_male-medium.onnx]
+		gender_0=Male
+
+		[en_US-lessac-medium.onnx]
+		gender_0=Female
+
+		[en_US-ljspeech-medium.onnx]
+		gender_0=Female
+
+		[nl_NL-pim-medium.onnx]
+		gender_0=Male
+
+		[nl_NL-mls_5809-low.onnx]
+		gender_0=Female
+
+		[en_GB-cori-high.onnx]
+		gender_0=Female
+
+		[en_GB-cori-medium.onnx]
+		gender_0=Female
+""")
 
 
 def interactive_mode(voices: Dict[str, Any], args: argparse.Namespace) -> Optional[Dict[str, str]]:
@@ -54,11 +95,9 @@ def interactive_mode(voices: Dict[str, Any], args: argparse.Namespace) -> Option
 		lang_family = input("Select language: ").strip()
 	else:
 		print(f"Selected language: {lang_family}")
-
 	if lang_family not in languages:
 		print(f"Invalid language: {lang_family}")
 		return None
-
 	# Filter by language family and group by region.
 	lang_voices: List[Dict[str, Any]] = [v for v in voices.values() if v['language']['family'] == lang_family]
 	regions: List[str] = sorted(set(v['language']['region'] for v in lang_voices))
@@ -68,11 +107,9 @@ def interactive_mode(voices: Dict[str, Any], args: argparse.Namespace) -> Option
 		region = input("Select region: ").strip()
 	else:
 		print(f"Selected region: {region}")
-
 	if region not in regions:
 		print(f"Invalid region: {region}")
 		return None
-
 	# Filter by region and group by dataset/name.
 	region_voices: List[Dict[str, Any]] = [v for v in lang_voices if v['language']['region'] == region]
 	datasets: List[str] = sorted(set(v['name'] for v in region_voices))
@@ -82,11 +119,9 @@ def interactive_mode(voices: Dict[str, Any], args: argparse.Namespace) -> Option
 		dataset = input("Select dataset: ").strip()
 	else:
 		print(f"Selected dataset: {dataset}")
-
 	if dataset not in datasets:
 		print(f"Invalid dataset: {dataset}")
 		return None
-
 	# Filter by dataset and group by quality.
 	dataset_voices: List[Dict[str, Any]] = [v for v in region_voices if v['name'] == dataset]
 	qualities: List[str] = sorted(set(v['quality'] for v in dataset_voices))
@@ -96,11 +131,9 @@ def interactive_mode(voices: Dict[str, Any], args: argparse.Namespace) -> Option
 		quality = input("Select quality: ").strip()
 	else:
 		print(f"Selected quality: {quality}")
-
 	if quality not in qualities:
 		print(f"Invalid quality: {quality}")
 		return None
-
 	return {
 		'language': lang_family,
 		'region': region,
@@ -109,10 +142,10 @@ def interactive_mode(voices: Dict[str, Any], args: argparse.Namespace) -> Option
 	}
 
 
-def perform_download(lang: str, region: str, dataset: str, quality: str, models_dir: Path, voices: Optional[Dict[str, Any]] = None) -> None:
+def perform_download(lang: str, region: str, dataset: str, quality: str, models_dir: Path,
+	voices: Optional[Dict[str, Any]] = None) -> None:
 	"""Performs the download of .onnx and .onnx.json files."""
 	model_id: str = f"{lang}_{region}-{dataset}-{quality}"
-
 	# Try to find the files from voices.json if provided.
 	files_to_download: List[Tuple[str, str]] = []
 	if voices:
@@ -130,14 +163,11 @@ def perform_download(lang: str, region: str, dataset: str, quality: str, models_
 					v['quality'] == quality):
 					voice_entry = v
 					break
-
 		if voice_entry and 'files' in voice_entry:
-			# noinspection PyUnresolvedReferences
 			for rel_path in voice_entry['files'].keys():
 				if rel_path.endswith('.onnx') or rel_path.endswith('.onnx.json'):
 					filename: str = rel_path.split('/')[-1]
 					files_to_download.append((rel_path, filename))
-
 	if not files_to_download:
 		# Fallback to the default path structure if not found in 'voices.json' or when 'voices.json' is not provided.
 		onnx_file: str = f"{model_id}.onnx"
@@ -148,15 +178,12 @@ def perform_download(lang: str, region: str, dataset: str, quality: str, models_
 			(f"{download_base_path}/{onnx_file}", onnx_file),
 			(f"{download_base_path}/{json_file}", json_file)
 		]
-
 	models_dir.mkdir(parents=True, exist_ok=True)
-
 	for rel_path, filename in files_to_download:
 		dest_path: Path = models_dir / filename
 		if dest_path.exists():
-			print(f"{filename} already exists. Skipping.")
+			print(f"{SCRIPT_NAME}: Skipping existing: {filename}")
 			continue
-
 		url: str = f"{BASE_DOWNLOAD_URL}/{rel_path}"
 		download_file(url, dest_path)
 
@@ -184,6 +211,7 @@ def main() -> int:
 		for voice in DEFAULT_VOICES:
 			language, region, dataset, quality = voice
 			perform_download(language, region, dataset, quality, models_dir, voices)
+		create_models_ini_file(models_dir / "models.ini")
 		return 0
 
 	if args.interactive or any([args.language, args.region, args.dataset, args.quality]):
@@ -194,28 +222,29 @@ def main() -> int:
 	if args.interactive:
 		selection = interactive_mode(voices, args)
 		if selection:
-			perform_download(selection['language'], selection['region'], selection['dataset'], selection['quality'], models_dir, voices)
+			perform_download(selection['language'], selection['region'], selection['dataset'], selection['quality'],
+				models_dir, voices)
 	else:
 		if not all([args.language, args.region, args.dataset, args.quality]):
 			print(
 				"Error: All arguments (--language, --region, --dataset, --quality) are required unless using --interactive.")
 			return 1
-
 		perform_download(args.language, args.region, args.dataset, args.quality, models_dir, voices)
-
+	create_models_ini_file(models_dir / "models.ini")
 	return 0
 
+
 if __name__ == "__main__":
-	exitcode:int = 0
+	exitcode: int = 0
 	try:
 		exitcode = main()
 	except KeyboardInterrupt:
-		print("\n! Interrupted by user.")
+		print(f"\n{SCRIPT_NAME}: Interrupted by user.")
 		exitcode = 130
 	except Exception as any_ex:
-		print(f"! Exception({any_ex.__class__.__name__}): {any_ex}")
+		print(f"{SCRIPT_NAME}: Exception({any_ex.__class__.__name__}): {any_ex}")
 		if hasattr(any_ex, '__notes__'):
 			for note in any_ex.__notes__:
-				print(f"Note: {note}")
+				print(f"{SCRIPT_NAME}: Note: {note}")
 		exitcode = 1
 	sys.exit(exitcode)
